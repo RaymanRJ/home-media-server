@@ -2,12 +2,12 @@
 # Recyclarr: Sonarr's and Radarr's quality settings from TRaSH Guides, synced
 # daily by the recyclarr container. Taken from Recyclarr's templates (github.com/recyclarr/
 # config-templates): sonarr/templates/web-1080p.yml and radarr/templates/hd-bluray-web.yml, with
-# their defaults. Everything is 1080p: no 4K, no remuxes.
+# their defaults, except that Sonarr also takes 1080p BluRay. Everything is 1080p: no 4K, no remuxes.
 #
 # The defaults include TRaSH's "Golden Rule": x265 is penalized at 1080p, so H.264 releases win.
 # That suits this server: the iGPU decodes H.264 but not HEVC.
 #
-# One addition: TRaSH's "Language: Not Original" refuses dubs, because original audio with
+# Both profiles add TRaSH's "Language: Not Original" refuses dubs, because original audio with
 # subtitles is wanted. A file already known to be dubbed counts as worth replacing.
 
 sonarr:
@@ -22,6 +22,14 @@ sonarr:
       - trash_id: 72dae194fc92bf828f32cde7744e51a1 # WEB-1080p
         reset_unmatched_scores:
           enabled: true
+        # Older shows, anime and K-dramas often exist only as BluRay rips, so Bluray-1080p is in
+        # the same group as WEB: equal rank, so no file is replaced just for being the other one.
+        qualities:
+          - name: WEB 1080p
+            qualities:
+              - WEBDL-1080p
+              - WEBRip-1080p
+              - Bluray-1080p
 
     custom_format_groups:
       add:
