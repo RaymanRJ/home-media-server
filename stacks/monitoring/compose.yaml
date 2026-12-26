@@ -72,8 +72,13 @@ services:
       - COLLECTOR_CRON_SCHEDULE=30 2 * * *
       # Where failure warnings go: an SMTP URL from .env.
       - SCRUTINY_NOTIFY_URLS=${SMTP_URL:-}
+      # Its startup (s6) gives up after 5 seconds by default, too short while the whole server is
+      # booting, and then hangs with the container still up. Give it a minute, and if it still
+      # fails, stop the container so Docker restarts it; the watchdog stays the backup.
+      - S6_CMD_WAIT_FOR_SERVICES_MAXTIME=60000
+      - S6_BEHAVIOUR_IF_STAGE2_FAILS=2
     restart: unless-stopped
-    # Its API. After a reboot its start can hang with the container still up (s6 timed out).
+    # Its API.
     healthcheck:
       <<: *health
       test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/health"]
