@@ -4,8 +4,9 @@
 # config-templates): sonarr/templates/web-1080p.yml and radarr/templates/hd-bluray-web.yml, with
 # their defaults, except that Sonarr also takes 1080p BluRay. Everything is 1080p: no 4K, no remuxes.
 #
-# The defaults include TRaSH's "Golden Rule": x265 is penalized at 1080p, so H.264 releases win.
-# That suits this server: the iGPU decodes H.264 but not HEVC.
+# x265 (HEVC) is allowed at 1080p, unlike TRaSH's defaults (the "Golden Rule"), because much anime
+# and many newer shows come only as x265. Most TVs, phones and boxes play it directly; for the rest
+# Jellyfin converts it on the CPU (the iGPU can't decode HEVC), which copes with 1080p but not 4K.
 #
 # Both profiles add TRaSH's "Language: Not Original" refuses dubs, because original audio with
 # subtitles is wanted. A file already known to be dubbed counts as worth replacing.
@@ -33,7 +34,6 @@ sonarr:
 
     custom_format_groups:
       add:
-        - trash_id: 158188097a58d7687dee647e04af0da3 # [Optional] Golden Rule HD
         - trash_id: 85fae4a2294965b75710ef2989c850eb # [Streaming Services] HD/UHD boost
         - trash_id: 59c3af66780d08332fdc64e68297098f # [Unwanted] Unwanted Formats
 
@@ -42,6 +42,12 @@ sonarr:
           - ae575f95ab639ba5d15f663bf019e3e8 # Language: Not Original (guide score -10000)
         assign_scores_to:
           - trash_id: 72dae194fc92bf828f32cde7744e51a1 # WEB-1080p
+      # The guide's profile itself scores x265 (HD) -10000; this 0 wins (the sync logs a conflict).
+      - trash_ids:
+          - 47435ece6b99a0b477caf360e79ba0bb # x265 (HD)
+        assign_scores_to:
+          - trash_id: 72dae194fc92bf828f32cde7744e51a1 # WEB-1080p
+            score: 0
 
 radarr:
   hd-bluray-web:
@@ -58,7 +64,6 @@ radarr:
 
     custom_format_groups:
       add:
-        - trash_id: f8bf8eab4617f12dfdbd16303d8da245 # [Optional] Golden Rule HD
         - trash_id: a3ac6af01d78e4f21fcb75f601ac96df # [Unwanted] Unwanted Formats
 
     custom_formats:
@@ -66,3 +71,9 @@ radarr:
           - d6e9318c875905d6cfb5bee961afcea9 # Language: Not Original (guide score -10000)
         assign_scores_to:
           - trash_id: d1d67249d3890e49bc12e275d989a7e9 # HD Bluray + WEB
+      # The guide's profile itself scores x265 (HD) -10000; this 0 wins (the sync logs a conflict).
+      - trash_ids:
+          - dc98083864ea246d05a42df0d05f81cc # x265 (HD)
+        assign_scores_to:
+          - trash_id: d1d67249d3890e49bc12e275d989a7e9 # HD Bluray + WEB
+            score: 0
