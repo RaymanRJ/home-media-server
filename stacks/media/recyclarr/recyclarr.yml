@@ -7,6 +7,8 @@
 # x265 (HEVC) is allowed at 1080p, unlike TRaSH's defaults (the "Golden Rule"), because much anime
 # and many newer shows come only as x265. Most TVs, phones and boxes play it directly; for the rest
 # Jellyfin converts it on the CPU (the iGPU can't decode HEVC), which copes with 1080p but not 4K.
+# HDR (and Dolby Vision) is refused at 1080p: it's always HEVC, and on an ordinary screen it plays
+# washed out unless Jellyfin tone-maps it, which this CPU can't do fast enough. 4K is handled by hand.
 #
 # Both profiles add TRaSH's "Language: Not Original" refuses dubs, because original audio with
 # subtitles is wanted. A file already known to be dubbed counts as worth replacing.
@@ -48,6 +50,11 @@ sonarr:
         assign_scores_to:
           - trash_id: 72dae194fc92bf828f32cde7744e51a1 # WEB-1080p
             score: 0
+      - trash_ids:
+          - 505d871304820ba7106b693be6fe4a9e # HDR (covers HDR10, HDR10+, HLG, PQ and DV)
+        assign_scores_to:
+          - trash_id: 72dae194fc92bf828f32cde7744e51a1 # WEB-1080p
+            score: -10000
 
 radarr:
   hd-bluray-web:
@@ -77,3 +84,8 @@ radarr:
         assign_scores_to:
           - trash_id: d1d67249d3890e49bc12e275d989a7e9 # HD Bluray + WEB
             score: 0
+      - trash_ids:
+          - 493b6d1dbec3c3364c59d7607f7e3405 # HDR (covers HDR10, HDR10+, HLG, PQ and DV)
+        assign_scores_to:
+          - trash_id: d1d67249d3890e49bc12e275d989a7e9 # HD Bluray + WEB
+            score: -10000
