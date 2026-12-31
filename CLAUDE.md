@@ -33,8 +33,9 @@ wrong, say so: the articles live in another repo.
 
 - `stacks/media/`: Jellyfin, always; the rest by profile, enabled by `COMPOSE_PROFILES` in `.env`:
   `https` (Caddy, `Caddyfile`, HTTPS for Jellyfin and Seerr), `duckdns` (a free DuckDNS name kept on
-  the home IP), `route53` (the AWS alternative, `dns-updater/`), and `downloads` (qBittorrent,
-  Prowlarr, FlareSolverr, Sonarr, Radarr, Bazarr, Seerr, Cleanuparr, Recyclarr).
+  the home IP), `route53` (the AWS alternative, `dns-updater/`), `downloads` (qBittorrent,
+  Prowlarr, FlareSolverr, Sonarr, Radarr, Bazarr, Seerr, Cleanuparr, Recyclarr), and `autobrr`
+  (needs `downloads`; feeds and filters live in its web UI and `${CONFIG_ROOT}/.autobrr`, never here).
 - `stacks/monitoring/`: Beszel and its agent, Scrutiny (`scrutiny/collector.yaml`), the watchdog
   (`watchdog/`), and two run-only services started by timers: `weekly-report` (profile `report`)
   and `backup` (profile `backup`, restic to an SMB share).

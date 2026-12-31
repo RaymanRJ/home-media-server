@@ -3,6 +3,7 @@
 #   duckdns    keeps a free yourname.duckdns.org name on your home IP (no AWS)
 #   route53    keeps a Route 53 domain on your home IP (AWS; see terraform/)
 #   downloads  Seerr, Sonarr, Radarr, Prowlarr, FlareSolverr, qBittorrent, Bazarr, Cleanuparr, Recyclarr
+#   autobrr    grabs new releases from private trackers' feeds by your rules (needs downloads)
 # Every value that differs between machines comes from the repo's .env (this folder's .env links to
 # it); this machine's GPU goes in compose.override.yaml here, which Compose loads on its own (copy
 # the .example).
@@ -285,6 +286,26 @@ services:
     healthcheck:
       <<: *health
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:11011/health"]
+
+  # Watches private trackers' announce channels and RSS feeds, and sends new releases that match
+  # your filters to qBittorrent within minutes of their upload, when most of the upload happens:
+  # a way to build ratio on a private tracker. Feeds, filters and the qBittorrent login are set in
+  # its web UI and kept in ~/.autobrr; there it reaches qBittorrent at http://qbittorrent:8081.
+  autobrr:
+    image: ghcr.io/autobrr/autobrr:v1.94.0
+    container_name: autobrr
+    profiles: ["autobrr"]
+    user: "${PUID}:${PGID}"
+    ports:
+      - "7474:7474"
+    volumes:
+      - ${CONFIG_ROOT}/.autobrr:/config
+    environment:
+      - TZ=${TZ}
+    restart: unless-stopped
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-fsS", "http://localhost:7474/api/healthz/liveness"]
 
   # Sonarr's and Radarr's quality profiles and custom formats from TRaSH Guides, as kept in
   # recyclarr/recyclarr.yml; synced daily. Its own state and logs are in ~/.recyclarr. The API keys

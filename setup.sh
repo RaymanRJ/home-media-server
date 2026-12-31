@@ -68,6 +68,9 @@ has() { case "$profiles" in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
 if has https && [ -z "$(env_get JELLYFIN_DOMAIN)" ]; then
     echo "https is in COMPOSE_PROFILES but JELLYFIN_DOMAIN is empty in .env" >&2; exit 1
 fi
+if has autobrr && ! has downloads; then
+    echo "autobrr is in COMPOSE_PROFILES but downloads isn't: it needs qBittorrent" >&2; exit 1
+fi
 if has duckdns && { [ -z "$(env_get DUCKDNS_SUBDOMAIN)" ] || [ -z "$(env_get DUCKDNS_TOKEN)" ]; }; then
     echo "duckdns is in COMPOSE_PROFILES but DUCKDNS_SUBDOMAIN or DUCKDNS_TOKEN is empty in .env" >&2; exit 1
 fi
@@ -94,6 +97,7 @@ for s in $stacks; do
             has https && folders="$folders .caddy/data .caddy/config"
             has duckdns && folders="$folders .duckdns"
             has route53 && folders="$folders .dns-updater"
+            has autobrr && folders="$folders .autobrr"
             has downloads && folders="$folders .qbittorrent .prowlarr .sonarr .radarr .bazarr .seerr .recyclarr .cleanuparr"
             ;;
         monitoring) folders="$folders .beszel/data .scrutiny/config .scrutiny/influxdb .restic-cache" ;;

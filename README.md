@@ -33,7 +33,7 @@ Three stacks, each started on its own. Everything marked *optional* is off until
 | Stack          | Services                                                                                                                     |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | **media**      | [Jellyfin](https://jellyfin.org). Optional: [Caddy](https://caddyserver.com) for HTTPS on your own name, with a [DuckDNS](https://www.duckdns.org) (free) or Route 53 (AWS) updater to keep the name on your home IP |
-|                | Optional downloads: [Seerr](https://github.com/seerr-team/seerr) for requests, Sonarr, Radarr, Prowlarr, FlareSolverr, qBittorrent, Bazarr, [Recyclarr](https://recyclarr.dev), [Cleanuparr](https://github.com/Cleanuparr/Cleanuparr) |
+|                | Optional downloads: [Seerr](https://github.com/seerr-team/seerr) for requests, Sonarr, Radarr, Prowlarr, FlareSolverr, qBittorrent, Bazarr, [Recyclarr](https://recyclarr.dev), [Cleanuparr](https://github.com/Cleanuparr/Cleanuparr); and [autobrr](https://autobrr.com), only useful with private trackers |
 | **monitoring** | [Beszel](https://beszel.dev) (server stats), [Scrutiny](https://github.com/AnalogJ/scrutiny) (drive health), a watchdog that restarts stuck apps; optional email alerts, a weekly email report and a nightly [restic](https://restic.net) backup |
 | **samba**      | File shares for Macs, Windows and phones                                                                                     |
 
@@ -183,6 +183,10 @@ Forwarding ports makes Jellyfin and Seerr reachable from the internet: keep thei
   [app password](https://myaccount.google.com/apppasswords) and use
   `smtp://you%40gmail.com:APP_PASSWORD@smtp.gmail.com:587/?from=you@gmail.com&to=you@gmail.com`.
   Without it there are no emails, but the watchdog still restarts stuck apps.
+- **autobrr** (`autobrr` in `COMPOSE_PROFILES`, with `downloads`): for private trackers only.
+  It grabs new uploads the moment they appear, by rules you set in its web page (port 7474),
+  which is how you build up an upload ratio there. Give it its own qBittorrent category so
+  those torrents stay out of your libraries, and decide when they're deleted (Cleanuparr can).
 - **This machine's hardware** (the GPU for faster transcoding, drives to monitor, more shares)
   goes in a `compose.override.yaml` in a stack's folder: copy the `.example` next to it.
 - **Docker from the snap** works too: `setup.sh` notices and adjusts. Keep your folders under
@@ -197,6 +201,7 @@ Forwarding ports makes Jellyfin and Seerr reachable from the internet: keep thei
 | 5055                                | Seerr                                                      | Home (and via Caddy)              |
 | 6881                                | qBittorrent's torrent port                                 | The internet, if forwarded        |
 | 8081, 9696, 8989, 7878, 6767, 11011 | qBittorrent, Prowlarr, Sonarr, Radarr, Bazarr, Cleanuparr  | Home                              |
+| 7474                                | autobrr, only with `autobrr`                               | Home                              |
 | 8090, 8080, 45876                   | Beszel, Scrutiny, the Beszel agent                         | Home                              |
 | 445, 139 (TCP); 137, 138 (UDP)      | Samba                                                      | Home                              |
 
